@@ -339,6 +339,7 @@
   };
   menuOpenBtn?.addEventListener('click', () => setMenu(true));
   menuCloseBtn?.addEventListener('click', () => setMenu(false));
+  mobileMenu?.addEventListener('click', (e) => { if (e.target === mobileMenu) setMenu(false); });
   mobileMenu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
   /* ========================================================================

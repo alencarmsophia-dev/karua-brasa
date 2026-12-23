@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=2" />
+  <link rel="stylesheet" href="assets/css/style.css?v=3" />
 </head>
 <body>
   <!-- CINEMATIC PRELOADER (000 -> 100) -->
@@ -65,25 +65,29 @@
     </div>
   </header>
 
-  <!-- FULL-SCREEN MOBILE/EDITORIAL MENU -->
+  <!-- COMPACT FLOATING LUXURY MENU -->
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu Karuã Brasa">
-    <div class="mobile-menu-top">
-      <span class="brand-name">KARUÃ <em>BRASA</em></span>
-      <button type="button" class="close-btn" id="menu-close-btn" aria-label="Fechar menu">&times;</button>
-    </div>
-    <nav class="mobile-menu-links">
-      <a href="#classicos">Os Clássicos da Brasa</a>
-      <a href="#anatomia">A Ciência da Brasa</a>
-      <a href="#cardapio">Cardápio Interativo</a>
-      <a href="#paladar">Descubra seu Sabor</a>
-      <a href="#montador">Monte seu Prato</a>
-      <a href="#contato">Localização &amp; Reservas</a>
-    </nav>
-    <div class="mobile-menu-foot">
-      <p>Av. Beira Rio, 1420 · Centro · Imperatriz – MA</p>
-      <a href="https://wa.me/5599984731371?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20ou%20reserva%20no%20Karu%C3%A3%20Brasa." target="_blank" rel="noopener noreferrer" class="btn-ember btn-full">
-        Chamar no WhatsApp · (99) 98473-1371
-      </a>
+    <div class="mobile-menu-card">
+      <div class="mobile-menu-top">
+        <span class="menu-card-brand">
+          <img src="assets/img/logo-karua.svg" alt="" width="22" height="22" />
+          <span>KARUÃ <em>BRASA</em></span>
+        </span>
+        <button type="button" class="menu-close-sm" id="menu-close-btn" aria-label="Fechar menu">&times;</button>
+      </div>
+      <nav class="mobile-menu-links" aria-label="Atalhos principais">
+        <a href="#cardapio"><span>Cardápio</span><i aria-hidden="true">&rsaquo;</i></a>
+        <a href="#montador"><span>Monte seu Prato</span><i aria-hidden="true">&rsaquo;</i></a>
+        <a href="#classicos"><span>Os Clássicos</span><i aria-hidden="true">&rsaquo;</i></a>
+        <a href="#anatomia"><span>Sobre a Brasa</span><i aria-hidden="true">&rsaquo;</i></a>
+        <a href="#contato"><span>Contato &amp; Reservas</span><i aria-hidden="true">&rsaquo;</i></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <small>Ter–Dom · 11h30 às 23h30 · Imperatriz – MA</small>
+        <a href="https://wa.me/5599984731371?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20ou%20reserva%20no%20Karu%C3%A3%20Brasa." target="_blank" rel="noopener noreferrer" class="btn-ember-compact">
+          Reservar no WhatsApp
+        </a>
+      </div>
     </div>
   </div>
 
@@ -575,6 +579,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/js/app.js?v=2" defer></script>
+  <script src="assets/js/app.js?v=3" defer></script>
 </body>
 </html>
