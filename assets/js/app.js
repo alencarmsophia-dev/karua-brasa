@@ -208,86 +208,93 @@
 
   function initHeroSteam() {
     const canvas = document.getElementById('hero-steam');
-    if (!canvas) return;
+    const frame = document.getElementById('hero-dish-frame');
+    if (!canvas || !frame) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let w = 0, h = 0;
+    let w = 480, h = 340;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      w = Math.max(240, Math.floor(rect.width));
-      h = Math.max(160, Math.floor(rect.height));
-      canvas.width = w;
-      canvas.height = h;
+      if (rect.width > 40 && rect.height > 40) {
+        w = Math.floor(rect.width);
+        h = Math.floor(rect.height);
+        canvas.width = w;
+        canvas.height = h;
+      }
     };
     resize();
     window.addEventListener('resize', resize);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resize).observe(frame);
+    }
 
-    const puffs = Array.from({ length: 24 }, (_, i) => ({
-      x: w * (0.26 + Math.random() * 0.48),
-      y: h * (0.4 + Math.random() * 0.65),
-      r: 22 + Math.random() * 34,
-      vy: 0.28 + Math.random() * 0.36,
-      vx: (Math.random() - 0.5) * 0.18,
+    const spawnPuff = (randomY = false) => ({
+      x: w * (0.24 + Math.random() * 0.52),
+      y: randomY ? h * (0.2 + Math.random() * 0.72) : h * (0.78 + Math.random() * 0.16),
+      rRatio: 0.07 + Math.random() * 0.075,
+      vy: 0.34 + Math.random() * 0.42,
+      vx: (Math.random() - 0.5) * 0.22,
       phase: Math.random() * Math.PI * 2,
-      life: Math.random(),
-      maxAlpha: 0.045 + Math.random() * 0.055
-    }));
+      maxAlpha: 0.065 + Math.random() * 0.075
+    });
 
-    const sparks = Array.from({ length: 7 }, () => ({
-      x: w * (0.25 + Math.random() * 0.5),
-      y: h * (0.5 + Math.random() * 0.5),
-      vy: 0.4 + Math.random() * 0.5,
+    const puffs = Array.from({ length: 28 }, () => spawnPuff(true));
+
+    const spawnSpark = (randomY = false) => ({
+      x: w * (0.22 + Math.random() * 0.56),
+      y: randomY ? h * (0.2 + Math.random() * 0.72) : h * (0.76 + Math.random() * 0.18),
+      vy: 0.45 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
-      r: 1 + Math.random() * 1.4
-    }));
+      r: 1.2 + Math.random() * 1.8
+    });
+
+    const sparks = Array.from({ length: 11 }, () => spawnSpark(true));
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
 
-      for (const p of puffs) {
+      for (let i = 0; i < puffs.length; i++) {
+        const p = puffs[i];
         p.y -= p.vy;
-        p.phase += 0.014;
-        p.x += Math.sin(p.phase) * 0.28 + p.vx;
-        p.life += 0.0038;
+        p.phase += 0.015;
+        p.x += Math.sin(p.phase) * 0.38 + p.vx;
 
         const progress = 1 - p.y / h;
-        const fadeIn = Math.min(1, progress * 3.2);
-        const fadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.45) / 0.55));
+        const fadeIn = Math.min(1, progress * 2.8);
+        const fadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.42) / 0.58));
         const alpha = p.maxAlpha * fadeIn * fadeOut;
 
         if (alpha > 0.002) {
-          const radius = p.r * (0.7 + progress * 0.9);
+          const radius = w * p.rRatio * (0.65 + progress * 0.95);
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-          grad.addColorStop(0, `rgba(255, 240, 224, ${alpha.toFixed(4)})`);
-          grad.addColorStop(0.55, `rgba(255, 214, 178, ${(alpha * 0.45).toFixed(4)})`);
-          grad.addColorStop(1, 'rgba(255, 214, 178, 0)');
+          grad.addColorStop(0, `rgba(255, 242, 228, ${alpha.toFixed(4)})`);
+          grad.addColorStop(0.5, `rgba(255, 198, 150, ${(alpha * 0.48).toFixed(4)})`);
+          grad.addColorStop(1, 'rgba(255, 198, 150, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        if (p.y < -p.r || progress > 1.05) {
-          p.x = w * (0.28 + Math.random() * 0.44);
-          p.y = h * (0.88 + Math.random() * 0.2);
-          p.life = 0;
+        if (p.y < h * 0.04 || progress > 1.02) {
+          puffs[i] = spawnPuff(false);
         }
       }
 
-      for (const s of sparks) {
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
         s.y -= s.vy;
-        s.phase += 0.05;
-        const sx = s.x + Math.sin(s.phase) * 6;
+        s.phase += 0.055;
+        const sx = s.x + Math.sin(s.phase) * 8;
         const progress = 1 - s.y / h;
-        const a = Math.max(0, 0.55 * (1 - progress));
-        ctx.fillStyle = `rgba(255, 148, 66, ${a.toFixed(3)})`;
+        const a = Math.max(0, 0.72 * (1 - progress));
+        ctx.fillStyle = `rgba(255, 146, 60, ${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
-        if (s.y < 10) {
-          s.x = w * (0.25 + Math.random() * 0.5);
-          s.y = h * (0.85 + Math.random() * 0.15);
+        if (s.y < h * 0.06) {
+          sparks[i] = spawnSpark(false);
         }
       }
 
