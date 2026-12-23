@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=1" />
+  <link rel="stylesheet" href="assets/css/style.css?v=2" />
 </head>
 <body>
   <!-- CINEMATIC PRELOADER (000 -> 100) -->
@@ -106,24 +106,26 @@
           <a href="#montador" class="btn-ember">Monte seu Prato</a>
           <a href="#cardapio" class="btn-ghost">Ver Cardápio &rarr;</a>
         </div>
-
-        <div class="hero-selector-label">Toque para alternar o corte em destaque</div>
-        <div class="hero-thumbs" id="hero-thumbs" role="tablist" aria-label="Pratos em destaque">
-          <!-- Populated dynamically by app.js -->
-        </div>
       </div>
 
       <div class="hero-right">
         <div class="hero-stage" id="hero-stage">
           <div class="hero-dish-frame" id="hero-dish-frame">
+            <canvas class="hero-steam-canvas" id="hero-steam" aria-hidden="true"></canvas>
             <img id="hero-dish-img" src="assets/img/prato-picanha.jpg" alt="Picanha na Parrilla" />
           </div>
           <div class="hero-float-card" id="hero-float-card">
-            <span class="float-tag" id="hero-dish-tag">CORTE DA CASA</span>
+            <span class="float-tag" id="hero-dish-tag">350G · LENHA FRUTÍFERA</span>
             <strong id="hero-dish-name">Picanha na Parrilla</strong>
             <div class="float-bottom">
               <span class="float-price" id="hero-dish-price">R$ 89</span>
               <button type="button" class="float-add-btn" id="hero-dish-add">+ Comanda</button>
+            </div>
+          </div>
+          <div class="hero-selector-wrap">
+            <div class="hero-selector-label">Toque para trocar o corte ao vivo</div>
+            <div class="hero-thumbs" id="hero-thumbs" role="tablist" aria-label="Pratos em destaque">
+              <!-- Populated dynamically by app.js -->
             </div>
           </div>
         </div>
@@ -184,6 +186,13 @@
           <button type="button" class="hotspot" data-hotspot="1" style="top: 58%; left: 50%;" aria-label="Crosta caramelizada na parrilla">02</button>
           <button type="button" class="hotspot" data-hotspot="2" style="top: 72%; left: 28%;" aria-label="Grelha argentina em ferro fundido">03</button>
           <button type="button" class="hotspot" data-hotspot="3" style="top: 86%; left: 60%;" aria-label="Brasa viva de lenha frutífera">04</button>
+          <div class="anatomy-live-caption" id="anatomy-live-caption" aria-live="polite">
+            <span id="anat-cap-num">01</span>
+            <div>
+              <strong id="anat-cap-title">FLOR DE SAL &amp; FINALIZAÇÃO</strong>
+              <p id="anat-cap-desc">Cristais crocantes lançados apenas no descanso final, preservando 100% da suculência.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -240,6 +249,12 @@
         <p class="menu-hint">Passe o mouse (ou toque no celular) sobre qualquer prato para ver a foto de estúdio e adicionar à sua comanda.</p>
       </div>
 
+      <div class="menu-filters" id="menu-filters" role="tablist" aria-label="Filtrar cardápio">
+        <button type="button" class="m-filter is-active" data-mcat="all">Todos</button>
+        <button type="button" class="m-filter" data-mcat="CORTES NA BRASA">Cortes</button>
+        <button type="button" class="m-filter" data-mcat="PRATOS AUTORAIS">Autorais</button>
+        <button type="button" class="m-filter" data-mcat="ENTRADAS & SOBREMESAS">Entradas &amp; Doces</button>
+      </div>
       <div class="menu-layout">
         <div class="menu-columns" id="menu-columns">
           <!-- Rendered dynamically by app.js -->
@@ -356,6 +371,10 @@
         <!-- RIGHT: INTERACTIVE STEP WIZARD -->
         <div class="builder-panel" id="builder-panel">
           <div id="builder-step-view">
+            <div class="builder-mobile-bar" id="builder-mobile-bar">
+              <span id="builder-mini-pick">Picanha Angus 300g</span>
+              <strong id="builder-mini-price">R$ 74</strong>
+            </div>
             <span class="builder-step-label" id="builder-step-label">PASSO 01 DE 05</span>
             <h3 class="builder-step-title" id="builder-step-title">ESCOLHA O CORTE PRINCIPAL</h3>
             <div class="builder-options" id="builder-options">
@@ -555,6 +574,7 @@
     </div>
   </div>
 
-  <script src="assets/js/app.js?v=1" defer></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/app.js?v=2" defer></script>
 </body>
 </html>

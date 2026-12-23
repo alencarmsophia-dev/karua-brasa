@@ -192,6 +192,114 @@
     }
   };
 
+
+  /* ========================================================================
+     0. INSTANT FEEDBACK TOAST + ORGANIC RISING STEAM ON HERO DISH
+     ======================================================================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2200);
+  }
+
+  function initHeroSteam() {
+    const canvas = document.getElementById('hero-steam');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = 0, h = 0;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      w = Math.max(240, Math.floor(rect.width));
+      h = Math.max(160, Math.floor(rect.height));
+      canvas.width = w;
+      canvas.height = h;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const puffs = Array.from({ length: 24 }, (_, i) => ({
+      x: w * (0.26 + Math.random() * 0.48),
+      y: h * (0.4 + Math.random() * 0.65),
+      r: 22 + Math.random() * 34,
+      vy: 0.28 + Math.random() * 0.36,
+      vx: (Math.random() - 0.5) * 0.18,
+      phase: Math.random() * Math.PI * 2,
+      life: Math.random(),
+      maxAlpha: 0.045 + Math.random() * 0.055
+    }));
+
+    const sparks = Array.from({ length: 7 }, () => ({
+      x: w * (0.25 + Math.random() * 0.5),
+      y: h * (0.5 + Math.random() * 0.5),
+      vy: 0.4 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      r: 1 + Math.random() * 1.4
+    }));
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of puffs) {
+        p.y -= p.vy;
+        p.phase += 0.014;
+        p.x += Math.sin(p.phase) * 0.28 + p.vx;
+        p.life += 0.0038;
+
+        const progress = 1 - p.y / h;
+        const fadeIn = Math.min(1, progress * 3.2);
+        const fadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.45) / 0.55));
+        const alpha = p.maxAlpha * fadeIn * fadeOut;
+
+        if (alpha > 0.002) {
+          const radius = p.r * (0.7 + progress * 0.9);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+          grad.addColorStop(0, `rgba(255, 240, 224, ${alpha.toFixed(4)})`);
+          grad.addColorStop(0.55, `rgba(255, 214, 178, ${(alpha * 0.45).toFixed(4)})`);
+          grad.addColorStop(1, 'rgba(255, 214, 178, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (p.y < -p.r || progress > 1.05) {
+          p.x = w * (0.28 + Math.random() * 0.44);
+          p.y = h * (0.88 + Math.random() * 0.2);
+          p.life = 0;
+        }
+      }
+
+      for (const s of sparks) {
+        s.y -= s.vy;
+        s.phase += 0.05;
+        const sx = s.x + Math.sin(s.phase) * 6;
+        const progress = 1 - s.y / h;
+        const a = Math.max(0, 0.55 * (1 - progress));
+        ctx.fillStyle = `rgba(255, 148, 66, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (s.y < 10) {
+          s.x = w * (0.25 + Math.random() * 0.5);
+          s.y = h * (0.85 + Math.random() * 0.15);
+        }
+      }
+
+      requestAnimationFrame(draw);
+    };
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      requestAnimationFrame(draw);
+    }
+  }
+  initHeroSteam();
+
   /* ========================================================================
      1. CINEMATIC PRELOADER (000 -> 100)
      ======================================================================== */
@@ -331,10 +439,22 @@
   /* ========================================================================
      5. INTERACTIVE ANATOMY HOTSPOTS
      ======================================================================== */
+  const ANATOMY_DATA = [
+    ['01', 'FLOR DE SAL & FINALIZAÇÃO', 'Cristais crocantes lançados apenas no descanso final, preservando 100% da suculência.'],
+    ['02', 'CORTE MATURADO 28 DIAS', 'Seleção Angus com marmoreio equilibrado e maturação controlada para maciez amanteigada.'],
+    ['03', 'PARRILLA EM FERRO FUNDIDO', 'Selagem imediata a 340°C para crosta dourada perfeita e centro rosado suculento.'],
+    ['04', 'BRASA DE LENHA FRUTÍFERA', 'Calor estável de carvão nobre e lenha frutífera com perfume defumado sutil.']
+  ];
   const setHotspot = (idx) => {
     document.querySelectorAll('.hotspot, .anatomy-row').forEach((el) => {
       el.classList.toggle('is-active', Number(el.dataset.hotspot) === idx);
     });
+    const item = ANATOMY_DATA[idx];
+    if (item) {
+      document.getElementById('anat-cap-num').textContent = item[0];
+      document.getElementById('anat-cap-title').textContent = item[1];
+      document.getElementById('anat-cap-desc').textContent = item[2];
+    }
   };
   document.querySelectorAll('.hotspot, .anatomy-row').forEach((el) => {
     el.addEventListener('click', () => setHotspot(Number(el.dataset.hotspot)));
@@ -346,9 +466,19 @@
   const menuColumns = document.getElementById('menu-columns');
   const getDish = (id) => DISHES.find((d) => d.id === id);
 
+  let activeMenuCat = 'all';
+  document.getElementById('menu-filters')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mcat]');
+    if (!b) return;
+    activeMenuCat = b.dataset.mcat;
+    document.querySelectorAll('.m-filter').forEach((x) => x.classList.toggle('is-active', x === b));
+    renderMenu();
+  });
+
   function renderMenu() {
     if (!menuColumns) return;
-    menuColumns.innerHTML = MENU_GROUPS.map((grp) => `
+    const groups = activeMenuCat === 'all' ? MENU_GROUPS : MENU_GROUPS.filter((g) => g.title === activeMenuCat);
+    menuColumns.innerHTML = groups.map((grp) => `
       <div class="menu-group">
         <h3 class="menu-group-title">${grp.title}</h3>
         ${grp.items.map((id) => {
@@ -431,7 +561,7 @@
     document.getElementById('quiz-res-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o teste de sabor no site do Karuã Brasa e quero pedir *${quizDish.name}* (${fmt(quizDish.price)}).`)}`;
     const box = document.getElementById('quiz-result');
     box.hidden = false;
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   document.getElementById('quiz-res-add')?.addEventListener('click', () => {
@@ -449,8 +579,21 @@
 
   function renderBuilderLiveStage() {
     const c = state.builderChoice;
-    document.getElementById('builder-live-price').textContent = fmt(calcBuilderTotal());
+    const totalStr = fmt(calcBuilderTotal());
+    document.getElementById('builder-live-price').textContent = totalStr;
     if (c.corte?.img) document.getElementById('builder-plate-img').src = c.corte.img;
+    const miniPick = document.getElementById('builder-mini-pick');
+    const miniPrice = document.getElementById('builder-mini-price');
+    const miniBar = document.getElementById('builder-mobile-bar');
+    if (miniPick && miniPrice) {
+      miniPick.textContent = `${c.corte?.label || ''} · ${c.ponto?.label?.split(' (')[0] || ''}`;
+      miniPrice.textContent = totalStr;
+      if (miniBar) {
+        miniBar.classList.remove('is-pulse');
+        void miniBar.offsetWidth;
+        miniBar.classList.add('is-pulse');
+      }
+    }
 
     const chips = [c.corte?.label, c.ponto?.label, c.acomp?.label, c.molho?.label, ...c.extras.map((x) => x.label)].filter(Boolean);
     document.getElementById('builder-live-chips').innerHTML = chips.map((t) => `<span class="live-chip">${t}</span>`).join('');
@@ -567,6 +710,7 @@
     if (!item) return;
     state.comanda.push({ uid: `${item.id}-${Date.now()}`, name: item.name, price: item.price });
     syncComanda();
+    showToast(`✓ ${item.name} adicionado à Comanda`);
   }
 
   function removeFromComanda(uid) {
