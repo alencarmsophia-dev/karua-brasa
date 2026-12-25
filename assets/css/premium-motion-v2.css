@@ -1,0 +1,499 @@
+/* ==========================================================================
+   PREMIUM MOTION ENGINE v2.0 — Desktop & Mobile 60 fps
+   1. Magnetic Button + Tap Ripple   2. Cursor & Touch Spotlight + Scroll Glow
+   3. 3D Tilt Card (Mouse + Touch)   4. Scroll Reveal em Cascata (1x)
+   5. Sticky Glass Nav + Progresso   6. Hover & Touch Spring Feedback
+   7. Dropdown (Desktop + Mobile)    8. Custom Cursor (Desktop)
+   9. Smooth Scrolling              10. Back to Top com Anel de Progresso
+   ========================================================================== */
+:root {
+  --pm-accent: #D4B483;
+  --pm-accent-rgb: 212, 180, 131;
+  --pm-glass-bg: rgba(10, 12, 18, 0.78);
+  --pm-dd-bg: rgba(13, 15, 22, 0.95);
+  --pm-dd-text: #F5F2EC;
+  --pm-dd-muted: rgba(245, 242, 236, 0.65);
+  --pm-btt-bg: rgba(14, 16, 24, 0.86);
+  --pm-btt-text: #F5F2EC;
+}
+
+/* 9. Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 5. Sticky Glass Nav + Hairline Progress Bar (preserva .is-light contracor) */
+header.pm-nav-stuck:not(.is-light) {
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.24) !important;
+  transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.32s ease,
+              box-shadow 0.32s ease,
+              backdrop-filter 0.32s ease !important;
+}
+header.pm-nav-stuck.is-light {
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  box-shadow: 0 8px 26px rgba(15, 18, 28, 0.08) !important;
+}
+.pm-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(var(--pm-accent-rgb), 0.35), var(--pm-accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 99995;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 1. Magnetic Button + Mobile Tap Light Ripple & Spring Press */
+.pm-magnetic {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease,
+              background-color 0.28s ease !important;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-magnetic.pm-pressed {
+  transform: scale(0.965) !important;
+  box-shadow: 0 4px 18px rgba(var(--pm-accent-rgb), 0.32) !important;
+}
+.pm-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(var(--pm-accent-rgb), 0.26) 55%, transparent 72%);
+  transform: scale(0);
+  animation: pmRippleAnim 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes pmRippleAnim {
+  0% { transform: scale(0); opacity: 0.9; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* 2. Cursor & Touch Spotlight + Mobile Viewport-Center Ambient Glow */
+.pm-spotlight {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--pm-mx, 50%) var(--pm-my, 35%),
+    rgba(var(--pm-accent-rgb), 0.14),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.42s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.pm-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--pm-mx, 50%) var(--pm-my, 35%),
+    rgba(var(--pm-accent-rgb), 0.56),
+    transparent 66%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.42s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+.pm-spotlight.pm-spot-active::before,
+.pm-spotlight.pm-spot-active::after {
+  opacity: 1;
+}
+.pm-spotlight.pm-in-focus::before {
+  opacity: 0.72;
+}
+.pm-spotlight.pm-in-focus::after {
+  opacity: 0.85;
+}
+
+/* 3. Tilt Card (3D suave no Mouse E no Toque Mobile) */
+.pm-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+  will-change: transform;
+}
+.pm-tilt.pm-tilting {
+  transition: transform 0.08s linear, box-shadow 0.22s ease;
+}
+@media (hover: none), (pointer: coarse) {
+  .pm-tilt.pm-in-focus {
+    transform: perspective(950px) translate3d(0, -3px, 0) scale(1.008);
+    box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.34),
+                0 0 0 1px rgba(var(--pm-accent-rgb), 0.16);
+  }
+}
+
+/* 4. Scroll Reveal em Cascata (Desktop + Mobile, toca 1 vez só) */
+.pm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--pm-delay, 0ms);
+}
+.pm-reveal.pm-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 6. Hover & Touch Feedback refinado */
+.pm-hover-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease,
+              filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-hover-btn:active {
+  transform: scale(0.97) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pm-hover-btn:hover {
+    box-shadow: 0 10px 26px -8px rgba(var(--pm-accent-rgb), 0.36);
+  }
+  .pm-nav-link {
+    position: relative;
+  }
+  .pm-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: var(--pm-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.9;
+  }
+  .pm-nav-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* 7A. Dropdown Menu animado (Desktop) */
+.pm-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.pm-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.22s ease, opacity 0.22s ease;
+}
+.pm-dd-trigger svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.78;
+}
+.pm-dropdown.is-open .pm-dd-trigger svg {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+.pm-dd-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  min-width: 232px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--pm-dd-bg);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.24);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-50%, -8px, 0) scale(0.97);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.24s;
+  z-index: 9990;
+}
+.pm-dropdown.is-open .pm-dd-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+.pm-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--pm-dd-text) !important;
+  text-decoration: none !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+.pm-dd-item small {
+  font-size: 11px;
+  color: var(--pm-dd-muted);
+  font-weight: 400;
+}
+.pm-dd-item:hover {
+  background: rgba(var(--pm-accent-rgb), 0.14);
+  color: var(--pm-accent) !important;
+  transform: translateX(3px);
+}
+.site-header.is-light .pm-dd-panel {
+  background: rgba(252, 250, 246, 0.96);
+  border-color: rgba(20, 20, 24, 0.12);
+  box-shadow: 0 20px 44px rgba(15, 18, 28, 0.14);
+}
+.site-header.is-light .pm-dd-item {
+  color: #16181F !important;
+}
+.site-header.is-light .pm-dd-item small {
+  color: rgba(22, 24, 31, 0.56);
+}
+
+/* 7B. Dropdown Accordion animado dentro do Menu Mobile */
+.pm-mob-dd {
+  margin-top: 8px;
+  border-top: 1px solid rgba(var(--pm-accent-rgb), 0.16);
+  padding-top: 8px;
+  width: 100%;
+}
+.pm-mob-dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(var(--pm-accent-rgb), 0.08);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-mob-dd-trigger svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+.pm-mob-dd.is-open .pm-mob-dd-trigger svg {
+  transform: rotate(180deg);
+}
+.pm-mob-dd-list {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+  opacity: 0;
+}
+.pm-mob-dd.is-open .pm-mob-dd-list {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.pm-mob-dd-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+.pm-mob-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.9;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.pm-mob-dd-item small {
+  font-size: 11px;
+  opacity: 0.62;
+}
+.pm-mob-dd-item:active {
+  background: rgba(var(--pm-accent-rgb), 0.16);
+  transform: translateX(3px);
+}
+
+/* 8. Custom Cursor (desktop mouse only) */
+.pm-cursor-ring,
+.pm-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease, width 0.22s ease, height 0.22s ease,
+              background-color 0.22s ease, border-color 0.22s ease;
+}
+.pm-cursor-ring {
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(var(--pm-accent-rgb), 0.65);
+  background: rgba(var(--pm-accent-rgb), 0.04);
+}
+.pm-cursor-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--pm-accent);
+}
+.pm-cursor-ring.is-visible,
+.pm-cursor-dot.is-visible {
+  opacity: 1;
+}
+.pm-cursor-ring.is-hover {
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-color: rgba(var(--pm-accent-rgb), 0.92);
+  background: rgba(var(--pm-accent-rgb), 0.10);
+}
+.pm-cursor-ring.is-down {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  background: rgba(var(--pm-accent-rgb), 0.20);
+}
+@media (hover: none), (pointer: coarse) {
+  .pm-cursor-ring,
+  .pm-cursor-dot {
+    display: none !important;
+  }
+}
+
+/* 10. Back to Top com anel de progresso (Desktop + Mobile) */
+.pm-back-to-top {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.36);
+  background: var(--pm-btt-bg);
+  color: var(--pm-btt-text);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 9980;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 14px, 0) scale(0.92);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.3s, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-back-to-top.pm-btt-left {
+  right: auto;
+  left: 18px;
+}
+.pm-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.pm-back-to-top:hover {
+  border-color: var(--pm-accent);
+  box-shadow: 0 12px 30px rgba(var(--pm-accent-rgb), 0.28);
+  transform: translate3d(0, -3px, 0) scale(1.05);
+}
+.pm-back-to-top:active {
+  transform: scale(0.92);
+}
+.pm-back-to-top svg.pm-btt-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.pm-back-to-top svg.pm-btt-ring circle {
+  fill: none;
+  stroke: var(--pm-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  transition: stroke-dashoffset 0.1s linear;
+}
+.pm-back-to-top svg.pm-btt-arrow {
+  width: 18px;
+  height: 18px;
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .pm-cursor-ring, .pm-cursor-dot { display: none !important; }
+  .pm-tilt, .pm-magnetic { transform: none !important; }
+}
