@@ -24,6 +24,7 @@ import {
   SuccessIcon,
 } from "@/components/ui/animated-state-icons";
 import { KaruaFooter } from "@/components/ui/karua-footer";
+import { HeroSteamCanvas } from "@/components/ui/hero-steam-canvas";
 
 type DishCategory =
   | "TODOS"
@@ -370,17 +371,18 @@ export default function App() {
               </div>
             </div>
 
-            {/* Foto hero única, limpa e apetitosa */}
-            <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#F6EFE6]/12 bg-[#17120F] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-                <div className="aspect-[16/11] w-full overflow-hidden">
+            {/* Foto hero única com fumaça orgânica e fagulhas subindo do prato */}
+            <div className="lg:col-span-6 pt-4 lg:pt-0">
+              <div className="relative overflow-visible rounded-3xl border border-[#F6EFE6]/12 bg-[#17120F] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+                <HeroSteamCanvas />
+                <div className="aspect-[16/11] w-full overflow-hidden rounded-t-3xl">
                   <img
                     src="/assets/img/prato-picanha.jpg"
                     alt="Picanha na Parrilla do Karuã Brasa"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-4 border-t border-[#F6EFE6]/10 bg-[#14100D] px-5 py-4">
+                <div className="flex items-center justify-between gap-4 rounded-b-3xl border-t border-[#F6EFE6]/10 bg-[#14100D] px-5 py-4">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E06A2B]">
                       Destaque da Parrilla
