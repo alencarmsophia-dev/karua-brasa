@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0F0C0A;
+  --foreground: #F6EFE6;
+  --primary: #E06A2B;
+  --primary-foreground: #120B08;
+  --secondary: #221A15;
+  --secondary-foreground: #F6EFE6;
+  --muted: #1B1512;
+  --muted-foreground: rgba(246, 239, 230, 0.65);
+  --accent: rgba(224, 106, 43, 0.16);
+  --accent-foreground: #F6EFE6;
+  --border: rgba(246, 239, 230, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0F0C0A;
+  color: #F6EFE6;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: #0F0C0A;
+  color: #F6EFE6;
+  overflow-x: clip;
+}
